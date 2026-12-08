@@ -6,7 +6,7 @@
 - Measured inspection with ffmpeg/numpy; optional Claude for Director, prompt rewrites and vision review.
 - Providers: local animatic, fal (queue API), Replicate (predictions API), external clips.
 - SQLite project memory, budget guard, cost report, static dashboard, Markdown reports.
-- 72 tests (synthetic defect clips, mocked provider APIs, in-process MCP client, review regressions).
+- 73 tests (synthetic defect clips, mocked provider APIs, in-process MCP client, review regressions).
 - Code review (15 findings) fixed: file-level rollback, budget check on Claude calls, no overwrites,
   hash-checked originals and versions, safe errors, locked-down dashboard server.
 - Checked end to end over real stdio by the tester worker (24 tools, run, frames, dashboard, error path).

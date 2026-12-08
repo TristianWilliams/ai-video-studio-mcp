@@ -39,7 +39,7 @@ git clone https://github.com/TristianWilliams/ai-video-studio-mcp
 cd ai-video-studio-mcp
 uv venv && uv pip install -e ".[dev]"      # or: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m video_studio status    # shows ffmpeg, agents, providers
-.venv/bin/python -m pytest                 # 72 tests, about 3 minutes
+.venv/bin/python -m pytest                 # 73 tests, about 3 minutes
 ```
 
 ### Connect it
@@ -174,7 +174,7 @@ scale. Audio is now measured per channel, and a test covers it.
 
 ## Tests
 
-`pytest` runs 72 tests with no network and no keys: synthetic clips with known defects (black
+`pytest` runs 73 tests with no network and no keys: synthetic clips with known defects (black
 heads, frozen middles, strobing, blur, clipped and silent audio) go through the real loop with a
 test provider; fal and Replicate run against mocked servers that follow their documented APIs;
 the MCP server is exercised through the SDK's in-process client.

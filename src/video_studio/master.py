@@ -517,9 +517,21 @@ class Studio:
                 cid = self.store.add_correction(pid, vnum, {**final.to_dict(), "status": "approved"})
                 approved.append({"id": cid, **final.to_dict()})
             clipping = any(f.category == "clipping" and f.severity != "low" for f in ctx.findings)
-            if (clipping and not (ctx.project.get("post") or {}).get("declip")
-                    and any(a["action"] == "normalize_audio" for a in approved)
-                    and not any(a["action"] == "declip_audio" for a in approved)):
+            needs_declip = (clipping and not (ctx.project.get("post") or {}).get("declip")
+                            and any(a["action"] == "normalize_audio" for a in approved)
+                            and not any(a["action"] == "declip_audio" for a in approved))
+            if needs_declip and any(k[2] == "declip_audio" for k in failed):
+                # Declip already failed here, so audio's condition cannot be met: hold back the loudness fix
+                # rather than make the clipped peaks louder or retry a fix that did not work.
+                why = "declip_audio failed earlier; normalising clipped audio would make the distortion louder"
+                for a in [a for a in approved if a["action"] == "normalize_audio"]:
+                    approved.remove(a)
+                    self.store.update_correction(a["id"], status="rejected",
+                                                 reason=redact(f"{a['reason']} | rejected: {why}"))
+                    rejected.append({**a, "status": "rejected", "rejected_because": why, "over_budget": False})
+                self.store.add_message(pid, rnd, "master", "decision",
+                                       {"held_back": "normalize_audio", "because": why})
+            elif needs_declip:
                 # Audio's condition for accepting the loudness fix: repair clipped peaks in the same round.
                 dec = Recommendation("declip_audio", "clipping", "Required with normalize_audio: repair clipped "
                                      "peaks first so normalising does not make the distortion louder", "audio",

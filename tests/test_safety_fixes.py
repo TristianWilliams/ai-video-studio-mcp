@@ -269,3 +269,22 @@ def test_normalising_clipped_audio_always_comes_with_declip(tmp_path, monkeypatc
     monkeypatch.setattr(s.agents["improvement"], "recommend", lambda ctx, findings: only_normalize)
     out = s.recommend(pid)
     assert {a["action"] for a in out["approved"]} == {"normalize_audio", "declip_audio"}
+
+
+def test_loudness_fix_held_back_when_declip_already_failed(tmp_path, monkeypatch):
+    from video_studio.agents.base import AgentReport
+    src = make_clip(tmp_path / "c.mp4", "clipped", 3)
+    s = Studio()
+    pid = s.import_video(str(src))["project"]["id"]
+    s.inspect(pid)
+    old = s.store.add_correction(pid, 1, {"category": "clipping", "action": "declip_audio", "reason": "earlier try",
+                                          "proposed_by": "audio", "status": "applied"})
+    s.store.update_correction(old, outcome="failed")
+    only_normalize = AgentReport("improvement", "rules", "x", recommendations=[
+        Recommendation("normalize_audio", "loudness", "too quiet", "improvement", params={"lufs": -14})])
+    monkeypatch.setattr(s.agents["improvement"], "recommend", lambda ctx, findings: only_normalize)
+    out = s.recommend(pid)
+    assert out["approved"] == []
+    assert [r["action"] for r in out["rejected"]] == ["normalize_audio"]
+    assert "declip_audio failed earlier" in out["rejected"][0]["rejected_because"]
+    assert not s.store.corrections(pid, "approved")

@@ -25,3 +25,5 @@
 - Final review: the apply() undo snapshot was taken after the edits had already become current; now taken before.
   Normalising is only approved together with declip while clipping is open. evaluate() inspects the baseline first.
   Budget stops use a structured flag, not a word match.
+- Last check: if declip had already failed, the declip rule offered it again. Now the loudness fix is held back
+  instead (normalising clipped audio would make the distortion louder), and the debate log says why.
